@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-motion="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ATMOS – Weather Intelligence Dashboard: live weather, hourly and 7-day forecasts, air quality and favorite cities." />
+  <meta name="theme-color" content="#080D19" />
+  <title>ATMOS – Weather Intelligence Dashboard</title>
+  <link rel="icon" href="assets/icons/atmos-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Initial loading screen -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-orb" aria-hidden="true"></div>
+    <p class="loader-brand">ATMOS</p>
+    <p class="loader-text">Reading the sky…</p>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app" id="app">
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <img src="assets/icons/atmos-logo.svg" alt="" width="36" height="36" />
+        <span class="brand-name">ATMOS</span>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard sections">
+        <ul>
+          <li><a class="nav-item is-active" href="#overview" data-nav="overview" aria-current="location"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></a></li>
+          <li><a class="nav-item" href="#today" data-nav="today"><i data-lucide="sun-medium" aria-hidden="true"></i><span>Today's Forecast</span></a></li>
+          <li><a class="nav-item" href="#daily" data-nav="daily"><i data-lucide="calendar-days" aria-hidden="true"></i><span>7-Day Forecast</span></a></li>
+          <li><a class="nav-item" href="#favorites" data-nav="favorites"><i data-lucide="star" aria-hidden="true"></i><span>Favorite Locations</span></a></li>
+          <li><a class="nav-item" href="#settings" data-nav="settings"><i data-lucide="settings" aria-hidden="true"></i><span>Settings</span></a></li>
+        </ul>
+      </nav>
+
+      <p class="sidebar-foot">Live data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <div class="main-wrap">
+
+      <!-- ============ Top navigation ============ -->
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+
+        <div class="greeting">
+          <h1 id="greeting">Good evening, welcome back!</h1>
+          <p class="muted" id="lastUpdated">Loading weather…</p>
+        </div>
+
+        <form class="search" id="searchForm" role="search" autocomplete="off">
+          <label class="sr-only" for="searchInput">Search for a city</label>
+          <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+          <input id="searchInput" name="city" type="search" placeholder="Search any city…" maxlength="80"
+                 aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" />
+          <button class="btn btn-primary" type="submit">Search</button>
+          <ul class="suggestions" id="suggestions" role="listbox" aria-label="City suggestions" hidden></ul>
+        </form>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="locateBtn" type="button" aria-label="Use my current location" title="Use my current location">
+            <i data-lucide="locate-fixed" aria-hidden="true"></i>
+          </button>
+
+          <div class="segmented" role="group" aria-label="Temperature unit">
+            <button type="button" data-unit="C" aria-pressed="true">°C</button>
+            <button type="button" data-unit="F" aria-pressed="false">°F</button>
+          </div>
+
+          <div class="popover-anchor">
+            <button class="icon-btn" id="notifBtn" type="button" aria-label="Weather alerts" aria-expanded="false" aria-controls="notifPanel">
+              <i data-lucide="bell" aria-hidden="true"></i>
+              <span class="notif-dot" id="notifDot" hidden></span>
+            </button>
+            <div class="popover" id="notifPanel" hidden></div>
+          </div>
+
+          <button class="avatar" id="avatar" type="button" aria-label="Account and settings" title="Settings">AT</button>
+        </div>
+      </header>
+
+      <div class="status-bar" id="statusBar" role="alert" hidden>
+        <span id="statusText"></span>
+        <button class="btn btn-ghost btn-sm" id="retryBtn" type="button" hidden>Retry</button>
+      </div>
+
+      <main id="main" tabindex="-1">
+
+        <!-- ============ Dashboard overview ============ -->
+        <section class="section" id="overview" aria-labelledby="overviewTitle">
+          <h2 class="sr-only" id="overviewTitle">Dashboard overview</h2>
+
+          <div class="grid grid-hero">
+            <!-- Current weather hero -->
+            <article class="card hero skel-target" id="hero" aria-live="polite">
+              <div class="fx" id="fx" aria-hidden="true"></div>
+
+              <div class="hero-top">
+                <div>
+                  <p class="hero-location">
+                    <i data-lucide="map-pin" aria-hidden="true"></i>
+                    <span id="heroCity">Bengaluru</span><span class="hero-sep">,</span>
+                    <span id="heroCountry">India</span>
+                  </p>
+                  <p class="hero-time" id="heroTime">—</p>
+                </div>
+                <button class="icon-btn fav-btn" id="favBtn" type="button" aria-pressed="false" aria-label="Save to favorites" title="Save to favorites">
+                  <i data-lucide="star" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="hero-body">
+                <div class="hero-temp">
+                  <span class="temp-value" id="heroTemp" aria-label="Current temperature">--</span>
+                  <span class="temp-unit" id="heroUnit">°C</span>
+                </div>
+                <div class="hero-icon" id="heroIcon" aria-hidden="true"></div>
+              </div>
+
+              <p class="hero-condition" id="heroCondition">—</p>
+              <p class="hero-desc" id="heroDesc">—</p>
+
+              <div class="hero-meta">
+                <span><i data-lucide="thermometer" aria-hidden="true"></i>Feels like <strong id="heroFeels">--</strong></span>
+                <span><i data-lucide="arrow-up" aria-hidden="true"></i>High <strong id="heroHigh">--</strong></span>
+                <span><i data-lucide="arrow-down" aria-hidden="true"></i>Low <strong id="heroLow">--</strong></span>
+              </div>
+            </article>
+
+            <!-- Air quality -->
+            <article class="card air skel-target" id="airCard">
+              <h3 class="card-title"><i data-lucide="wind" aria-hidden="true"></i>Air quality</h3>
+
+              <div class="gauge-wrap">
+                <svg class="gauge" viewBox="0 0 100 56" aria-hidden="true">
+                  <path class="gauge-track" d="M 8 50 A 42 42 0 0 1 92 50" pathLength="100" />
+                  <path class="gauge-fill" id="gaugeFill" d="M 8 50 A 42 42 0 0 1 92 50" pathLength="100" stroke-dasharray="0 100" />
+                </svg>
+                <div class="gauge-center">
+                  <strong id="aqiValue">--</strong>
+                  <span>US AQI</span>
+                </div>
+              </div>
+
+              <p class="aqi-category" id="aqiCategory">Loading…</p>
+
+              <ul class="pollutants">
+                <li>PM2.5<strong id="pm25Value">--</strong></li>
+                <li>PM10<strong id="pm10Value">--</strong></li>
+                <li>NO₂<strong id="no2Value">--</strong></li>
+                <li>O₃<strong id="o3Value">--</strong></li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- Detail cards -->
+          <div class="grid grid-details">
+            <article class="card detail skel-target">
+              <div class="detail-head"><i data-lucide="droplets" aria-hidden="true"></i>Humidity</div>
+              <div class="detail-value" id="humidityValue">--</div>
+              <p class="detail-desc" id="humidityDesc">—</p>
+              <div class="meter"><div class="meter-fill" id="humidityBar"></div></div>
+            </article>
+
+            <article class="card detail skel-target">
+              <div class="detail-head"><i data-lucide="wind" aria-hidden="true"></i>Wind speed</div>
+              <div class="detail-value" id="windValue">--</div>
+              <p class="detail-desc" id="windDesc">—</p>
+              <div class="meter"><div class="meter-fill" id="windBar"></div></div>
+            </article>
+
+            <article class="card detail skel-target">
+              <div class="detail-head"><i data-lucide="eye" aria-hidden="true"></i>Visibility</div>
+              <div class="detail-value" id="visibilityValue">--</div>
+              <p class="detail-desc" id="visibilityDesc">—</p>
+              <div class="meter"><div class="meter-fill" id="visibilityBar"></div></div>
+            </article>
+
+            <article class="card detail skel-target">
+              <div class="detail-head"><i data-lucide="gauge" aria-hidden="true"></i>Pressure</div>
+              <div class="detail-value" id="pressureValue">--</div>
+              <p class="detail-desc" id="pressureDesc">—</p>
+              <div class="meter"><div class="meter-fill" id="pressureBar"></div></div>
+            </article>
+
+            <article class="card detail skel-target">
+              <div class="detail-head"><i data-lucide="sun" aria-hidden="true"></i>UV index</div>
+              <div class="detail-value" id="uvValue">--</div>
+              <p class="detail-desc" id="uvDesc">—</p>
+              <div class="meter"><div class="meter-fill" id="uvBar"></div></div>
+            </article>
+
+            <article class="card detail skel-target">
+              <div class="detail-head"><i data-lucide="sunrise" aria-hidden="true"></i>Sunrise</div>
+              <div class="detail-value" id="sunriseValue">--</div>
+              <p class="detail-desc" id="sunsetDesc">Sunset --</p>
+              <div class="meter"><div class="meter-fill" id="sunBar"></div></div>
+              <p class="detail-desc sun-progress" id="sunProgressDesc">—</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ Today's forecast ============ -->
+        <section class="section" id="today" aria-labelledby="todayTitle">
+          <h2 class="section-title" id="todayTitle"><i data-lucide="sun-medium" aria-hidden="true"></i>Today's forecast</h2>
+
+          <article class="card skel-target">
+            <h3 class="card-title"><i data-lucide="clock" aria-hidden="true"></i>Next 24 hours</h3>
+            <ul class="hourly-track" id="hourlyTrack" aria-label="Hourly forecast"></ul>
+          </article>
+
+          <article class="card skel-target chart-card">
+            <h3 class="card-title"><i data-lucide="chart-line" aria-hidden="true"></i>Temperature trend</h3>
+            <div class="chart-wrap">
+              <canvas id="tempChart" role="img" aria-label="Line chart of hourly temperature for the next 24 hours"></canvas>
+            </div>
+            <p class="chart-note" id="chartNote" hidden></p>
+          </article>
+        </section>
+
+        <!-- ============ 7-day forecast ============ -->
+        <section class="section" id="daily" aria-labelledby="dailyTitle">
+          <h2 class="section-title" id="dailyTitle"><i data-lucide="calendar-days" aria-hidden="true"></i>7-day forecast</h2>
+          <article class="card skel-target">
+            <ol class="day-list" id="dailyList" aria-label="Seven-day forecast"></ol>
+          </article>
+        </section>
+
+        <!-- ============ Favorite locations ============ -->
+        <section class="section" id="favorites" aria-labelledby="favTitle">
+          <h2 class="section-title" id="favTitle"><i data-lucide="star" aria-hidden="true"></i>Favorite locations</h2>
+          <div class="empty-state" id="favEmpty" hidden>
+            <i data-lucide="star" aria-hidden="true"></i>
+            <p><strong>No favorite cities yet.</strong></p>
+            <p class="muted">Open a city and tap the star beside its name to keep it here.</p>
+          </div>
+          <div class="fav-grid" id="favGrid" hidden></div>
+        </section>
+
+        <!-- ============ Settings ============ -->
+        <section class="section" id="settings" aria-labelledby="settingsTitle">
+          <h2 class="section-title" id="settingsTitle"><i data-lucide="settings" aria-hidden="true"></i>Settings</h2>
+
+          <div class="settings-grid">
+            <article class="card">
+              <h3 class="card-title"><i data-lucide="thermometer" aria-hidden="true"></i>Temperature unit</h3>
+              <fieldset class="radio-group">
+                <legend class="sr-only">Temperature unit</legend>
+                <label class="radio"><input type="radio" name="unitPref" value="C" /> Celsius (°C)</label>
+                <label class="radio"><input type="radio" name="unitPref" value="F" /> Fahrenheit (°F)</label>
+              </fieldset>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title"><i data-lucide="palette" aria-hidden="true"></i>Appearance</h3>
+              <div class="field">
+                <label for="themeSelect">Theme</label>
+                <select id="themeSelect">
+                  <option value="dark">Dark (default)</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="animSelect">Animations</label>
+                <select id="animSelect">
+                  <option value="system">Follow system setting</option>
+                  <option value="on">Always on</option>
+                  <option value="off">Off</option>
+                </select>
+                <p class="muted field-note">“Follow system” turns animations off when your device asks for reduced motion.</p>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title"><i data-lucide="map-pin" aria-hidden="true"></i>Saved locations</h3>
+              <ul class="saved-list" id="savedList"></ul>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title"><i data-lucide="history" aria-hidden="true"></i>Search history</h3>
+              <p class="muted field-note">Recent cities appear under the search box for quick access.</p>
+              <button class="btn btn-ghost" id="clearHistory" type="button">Clear search history</button>
+            </article>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          <p>ATMOS · Weather data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · No API key required</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- App modules (order matters) -->
+  <script src="js/storage.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

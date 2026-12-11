@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="ATMOS logo">
+  <defs>
+    <linearGradient id="atmosGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#atmosGrad)"/>
+  <circle cx="18" cy="18" r="6" fill="#FBBF24"/>
+  <path d="M14 36h19a6 6 0 0 0 0-12 8 8 0 0 0-15.2-2.2A6.5 6.5 0 0 0 14 36z" fill="#F8FAFC"/>
+</svg>
